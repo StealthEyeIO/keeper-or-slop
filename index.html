@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keeper or Slop — Judge the Discard Pile</title>
+<meta name="description" content="Keeper or Slop: a rapid-fire judgment game over the operator's own discarded AI images. The Daily 20, an Endless pile, and Wilson-ranked boards. Your images only — no uploads, ever.">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="stylesheet" href="style.css">
+<style>
+.slop-frame{max-width:520px;margin:18px auto 0}
+.slop-stage{position:relative;aspect-ratio:4/5;background:#101014;border:1px solid #2a2a33;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.slop-stage img{width:100%;height:100%;object-fit:contain;display:block}
+.slop-progress{text-align:center;margin-top:14px;color:var(--muted,#9a97a3)}
+.slop-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:14px auto 0}
+.slop-btn{min-height:60px;font-size:1.15rem;font-weight:800;letter-spacing:.06em;border-radius:12px;border:2px solid #3a3a44;background:#17171d;color:#f2f0ea;cursor:pointer;padding:14px 10px}
+.slop-btn:focus-visible{outline:3px solid #e8b64c;outline-offset:2px}
+.slop-btn.keeper{border-color:#3f7a4e}
+.slop-btn.slop{border-color:#8a4438}
+.slop-btn[disabled]{opacity:.45;cursor:default}
+.slop-reveal{max-width:520px;margin:16px auto 0;border:1px solid #2a2a33;border-radius:12px;padding:16px 18px;text-align:center;background:#121218}
+.slop-reveal .big{font-size:1.25rem;font-weight:800}
+.slop-next{margin-top:12px;min-height:52px;padding:12px 26px;font-weight:800;letter-spacing:.05em;border-radius:10px;border:2px solid #e8b64c;background:transparent;color:#e8b64c;cursor:pointer}
+.slop-modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:20px auto 0}
+@media (max-width:560px){.slop-modes{grid-template-columns:1fr}}
+.mode-card{border:1px solid #2a2a33;border-radius:12px;padding:18px;text-align:left;background:#121218;color:#f2f0ea;cursor:pointer;width:100%}
+.mode-card h3{margin:0 0 6px;font-size:1.1rem}
+.mode-card p{margin:0;color:var(--muted,#9a97a3)}
+.mode-card[disabled]{opacity:.5;cursor:default}
+.grid-cells{font-size:1.5rem;letter-spacing:.18em;line-height:1.5;word-break:break-all;text-align:center}
+.strip{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.strip a{border:1px solid #2a2a33;border-radius:999px;padding:8px 14px;text-decoration:none}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <span>KEEPER OR SLOP</span>
+  <nav aria-label="Game"><a href="index.html" aria-current="page">THE PILE</a> &nbsp;·&nbsp; <a href="hall.html">THE BOARDS</a></nav>
+</header>
+<main id="main">
+  <section class="section" style="padding-top:44px">
+    <p class="kicker">THE DISCARD PILE, WITH THE DOORS OPEN</p>
+    <h1>Keeper or Slop</h1>
+    <p class="lede">Slop is what is mindless and unasked-for. This page is the opposite. We generate hundreds of images and ship a few — these are the ones that did not ship: our own candidates, rejects and outtakes, every one of them made by the house and owned by the house. You asked for the pile. <strong>Judge our slop.</strong></p>
+    <p>Every image here is openly AI-generated work from the operator's own pipeline. Nothing is uploaded, nothing is anyone else's, and the art that shipped is never in the pile. One image at a time: <strong>KEEPER</strong> if it should have shipped, <strong>SLOP</strong> if the bin was right. The crowd's split is revealed only after your call locks.</p>
+    <div class="facts">
+      <p><strong>What it is:</strong> a daily judgment game over the operator's own discarded AI images.</p>
+      <p><strong>The Daily 20:</strong> the same twenty images for every visitor, that day only. Finish them to hold a streak.</p>
+      <p><strong>Endless:</strong> the whole pile, in your own order, once you have finished a Daily 20.</p>
+      <p><strong>The boards:</strong> the Top 10 and the seasonal Hall of Fame live on <a href="hall.html">the boards page</a>, ranked by Wilson score — proven calls, not lucky streaks.</p>
+    </div>
+    <div class="slop-modes">
+      <button class="mode-card" id="mode-daily" type="button">
+        <h3>THE DAILY 20</h3>
+        <p id="daily-state">Today's twenty. Same set for everyone.</p>
+      </button>
+      <button class="mode-card" id="mode-endless" type="button">
+        <h3>ENDLESS</h3>
+        <p id="endless-state">The whole pile, your order. Unlocks when you finish a Daily 20.</p>
+      </button>
+    </div>
+    <div id="game" hidden>
+      <div class="slop-frame">
+        <div class="slop-stage"><img id="slop-img" alt="" fetchpriority="high"></div>
+        <p class="slop-progress mono" id="slop-progress" aria-live="polite"></p>
+        <div class="slop-btns">
+          <button class="slop-btn keeper" id="btn-keeper" type="button">✓ KEEPER</button>
+          <button class="slop-btn slop" id="btn-slop" type="button">✕ SLOP</button>
+        </div>
+        <div class="slop-reveal" id="slop-reveal" hidden aria-live="polite"></div>
+        <div id="ts-slot"></div>
+      </div>
+    </div>
+    <div id="complete" hidden>
+      <h2 id="complete-title">That's the twenty.</h2>
+      <p id="complete-stats"></p>
+      <p class="grid-cells" id="verdict-grid" aria-label="Your verdict grid for today"></p>
+      <p><button class="slop-next" id="copy-grid" type="button">COPY MY VERDICT GRID</button></p>
+      <p><a class="slop-next" id="share-x" href="#" target="_blank" rel="noopener">POST TO X</a> · <a class="slop-next" id="share-fb" href="#" target="_blank" rel="noopener">SHARE ON FACEBOOK</a></p>
+      <p id="streak-line"></p>
+      <div class="strip">
+        <a href="hall.html">The boards →</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <span>KEEPER OR SLOP — an openly-AI discard pile, judged by the crowd.</span>
+  <span><a href="hall.html">THE BOARDS</a></span>
+</footer>
+<script src="config.js"></script>
+<script src="demo-adapter.js"></script>
+<script src="slop.js" defer></script>
+</body>
+</html>

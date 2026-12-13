@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Boards — Keeper or Slop</title>
+<meta name="description" content="The Keeper or Slop record: Wilson-ranked Top 10 sloppiest and keepers, and the seasonal Hall of Fame for the judged discard pile.">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="stylesheet" href="style.css">
+<style>
+.board-row{display:flex;gap:14px;align-items:center;border:1px solid #2a2a33;border-radius:12px;padding:10px 14px;margin:0 0 10px;background:#121218}
+.board-row img{width:64px;height:80px;object-fit:cover;border-radius:8px}
+.board-row .n{font-weight:800;font-size:1.2rem;min-width:2ch;text-align:center}
+.board-row .meta{color:var(--muted,#9a97a3)}
+.strip{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.strip a{border:1px solid #2a2a33;border-radius:999px;padding:8px 14px;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <span>KEEPER OR SLOP</span>
+  <nav aria-label="Game"><a href="index.html">THE PILE</a> &nbsp;·&nbsp; <a href="hall.html" aria-current="page">THE BOARDS</a></nav>
+</header>
+<main id="main">
+  <section class="section" style="padding-top:44px">
+    <p class="kicker">THE RECORD OF THE PILE</p>
+    <h1>The Boards — Keeper or Slop</h1>
+    <p class="lede">Every call the crowd has made on the discard pile, kept as a record. Boards refresh hourly.</p>
+    <div class="facts">
+      <p><strong>How ranking works:</strong> Ranked by Wilson score — proven sloppiness, not lucky streaks. An image needs 25+ votes to chart the Top 10. Hall of Fame requires 50+ votes across 2+ days.</p>
+      <p><strong>Seasons:</strong> the Hall of Fame is seasonal. Season 1 runs the first eight weeks; each season's final board is archived as that season's record. There is no eternal all-time board.</p>
+      <p><strong>House rule, stated in advance:</strong> the operator may retire any image from competition at any time — retired to the vault — without explanation.</p>
+      <p><strong id="pool-line">Votes so far: counting…</strong></p>
+    </div>
+    <h2>Top 10 Sloppiest</h2>
+    <div id="board-slop"><p>Loading the board…</p></div>
+    <h2>Top 10 Keepers</h2>
+    <div id="board-keep"><p>Loading the board…</p></div>
+    <h2>Hall of Fame — Season 1</h2>
+    <div id="board-hall"><p>Loading the hall…</p></div>
+    <div class="strip">
+      <a href="index.html">Judge today's twenty →</a>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <span>KEEPER OR SLOP — an openly-AI discard pile, judged by the crowd.</span>
+  <span><a href="index.html">THE PILE</a></span>
+</footer>
+<script src="config.js"></script>
+<script src="demo-adapter.js"></script>
+<script>
+function row(r, i, kind) {
+  var pct = kind === 'slop' ? r.pct_slop : 100 - r.pct_slop;
+  var word = kind === 'slop' ? 'slop' : 'keeper';
+  return '<div class="board-row"><span class="n">' + (i + 1) + '</span>' +
+    '<img src="' + r.file + '" alt="' + r.alt.replace(/"/g, '&quot;') + '" loading="lazy">' +
+    '<span><strong>' + pct + '% ' + word + '</strong> <span class="meta">· ' + r.total + ' votes</span></span></div>';
+}
+function fill(id, list, kind, empty) {
+  var el = document.getElementById(id);
+  el.innerHTML = list && list.length ? list.map(function (r, i) { return row(r, i, kind); }).join('') : '<p>' + empty + '</p>';
+}
+fetch('/api/slop/boards').then(function (r) { return r.json(); }).then(function (b) {
+  document.getElementById('pool-line').textContent = 'Votes so far: ' + b.pool_votes + ' calls on the pile.';
+  fill('board-slop', b.top_sloppiest, 'slop', 'No image has 25 votes yet — the board opens as the calls come in.');
+  fill('board-keep', b.top_keepers, 'keeper', 'No image has 25 votes yet — the board opens as the calls come in.');
+  fill('board-hall', b.hall_of_fame, 'slop', 'The Hall stands empty until an image earns 50 votes across two or more days.');
+}).catch(function () {
+  document.getElementById('board-slop').innerHTML = '<p>The boards could not be read just now. The pile itself is still open at <a href="index.html">the game page</a>.</p>';
+});
+</script>
+</body>
+</html>

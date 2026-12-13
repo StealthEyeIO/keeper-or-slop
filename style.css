@@ -1,0 +1,49 @@
+/* Keeper or Slop — standalone base styles.
+   The game's own component styles live in each page's <style> block;
+   this file only carries the page base and the CSS variables they use. */
+:root {
+  --ink: #f2f0ea;
+  --muted: #9a97a3;
+  --accent: #e8b64c;
+  --bg: #0d0d0f;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+main { display: block; }
+.section { max-width: 880px; margin: 0 auto; padding: 44px 20px 64px; }
+.mono { font-family: var(--mono); }
+.kicker {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 14px; }
+h2 { font-size: 1.35rem; margin: 34px 0 12px; }
+.lede { font-size: 1.08rem; max-width: 680px; }
+a { color: var(--accent); }
+.facts { max-width: 760px; margin-top: 22px; }
+.facts p { margin: 0 0 12px; }
+.site-head, .site-foot {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  justify-content: space-between;
+}
+.site-head a, .site-foot a { color: var(--muted); text-decoration: none; }
+.site-head a:hover, .site-foot a:hover { color: var(--ink); }

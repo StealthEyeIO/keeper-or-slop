@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#17171d"/>
+  <rect x="40" y="40" width="720" height="920" fill="none" stroke="#3a3a44" stroke-width="4" stroke-dasharray="18 14"/>
+  <text x="400" y="470" text-anchor="middle" fill="#9a97a3" font-family="monospace" font-size="44">YOUR DISCARD</text>
+  <text x="400" y="540" text-anchor="middle" fill="#9a97a3" font-family="monospace" font-size="30">GOES HERE</text>
+</svg>
